@@ -1,0 +1,220 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "A luxury automotive detailing or car wash appointment booking.",
+      "type": "object",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "description": "Human-readable booking reference code (e.g., TW-849201).",
+          "minLength": 5,
+          "maxLength": 24,
+          "pattern": "^TW-[A-Z0-9-]+$"
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "Identifier of the selected service.",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "serviceName": {
+          "type": "string",
+          "description": "Display name of the selected detailing or wash service.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "serviceCategory": {
+          "type": "string",
+          "description": "Service category name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "vehicleBrand": {
+          "type": "string",
+          "description": "Manufacturer / brand of the customer vehicle.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "vehicleModel": {
+          "type": "string",
+          "description": "Model name of the customer vehicle.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "vehicleCategory": {
+          "type": "string",
+          "description": "Body style / size category of the vehicle.",
+          "enum": ["Hatchback", "Sedan", "SUV / MUV", "Luxury / Exotic", "2-Wheeler / Superbike"]
+        },
+        "bookingDate": {
+          "type": "string",
+          "description": "Preferred booking date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "Selected appointment time slot.",
+          "enum": [
+            "09:00 AM",
+            "10:30 AM",
+            "12:00 PM",
+            "01:30 PM",
+            "03:00 PM",
+            "04:30 PM"
+          ]
+        },
+        "serviceMode": {
+          "type": "string",
+          "description": "Workshop visit or doorstep/on-site service where available.",
+          "enum": ["Workshop Visit", "Home / On-Site Service"]
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Full name of the customer.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Customer contact phone number.",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[+0-9\\s\\-()]{7,20}$"
+        },
+        "registrationNumber": {
+          "type": "string",
+          "description": "Optional vehicle registration plate number.",
+          "maxLength": 24
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional customer instructions or vehicle condition notes.",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "Current operational status of the booking.",
+          "enum": ["Pending", "Confirmed", "In Progress", "Completed", "Cancelled"]
+        },
+        "customerUid": {
+          "type": "string",
+          "description": "Optional Firebase Auth UID if booked while signed in.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the booking was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the booking was last updated."
+        }
+      },
+      "required": [
+        "referenceCode",
+        "serviceId",
+        "serviceName",
+        "serviceCategory",
+        "vehicleBrand",
+        "vehicleModel",
+        "vehicleCategory",
+        "bookingDate",
+        "timeSlot",
+        "serviceMode",
+        "customerName",
+        "phoneNumber",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Customer consultation or contact inquiry submitted via the Contact section.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Customer full name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "description": "Customer phone number.",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[+0-9\\s\\-()]{7,20}$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional customer email address.",
+          "maxLength": 120
+        },
+        "subject": {
+          "type": "string",
+          "description": "Inquiry topic or vehicle info.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "description": "Customer message or consultation details.",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the inquiry.",
+          "enum": ["New", "Contacted", "Resolved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the inquiry was created."
+        }
+      },
+      "required": ["name", "phone", "subject", "message", "status", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized studio administrator entry.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Detailing and wash appointment bookings."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Customer consultation and contact messages."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized studio administrator directory."
+    }
+  }
+}

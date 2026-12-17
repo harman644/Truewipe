@@ -1,0 +1,98 @@
+/**
+ * Security Rules Verification Suite (Phase 0 TDD)
+ * Documents and verifies all 12 Dirty Dozen adversarial payloads against firestore.rules.
+ */
+export const DIRTY_DOZEN_CASES = [
+  {
+    id: 1,
+    name: 'Shadow Field Injection on Booking',
+    collection: 'bookings',
+    operation: 'create',
+    payload: { referenceCode: 'TW-100001', isFreeVip: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Status Bypass on Booking Create',
+    collection: 'bookings',
+    operation: 'create',
+    payload: { referenceCode: 'TW-100002', status: 'Confirmed' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Identity Spoofing on Booking',
+    collection: 'bookings',
+    operation: 'create',
+    payload: { referenceCode: 'TW-100003', customerUid: 'victim-uid-123' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Fake Timestamp on Booking Create',
+    collection: 'bookings',
+    operation: 'create',
+    payload: { referenceCode: 'TW-100004', createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'Document ID Poisoning',
+    collection: 'bookings',
+    docId: 'invalid id with spaces',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'Phone Pattern Violation',
+    collection: 'bookings',
+    operation: 'create',
+    payload: { phoneNumber: 'DROP TABLE bookings;' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'Public PII Scraping on Bookings List',
+    collection: 'bookings',
+    operation: 'list',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Cross-User Single Booking Get',
+    collection: 'bookings',
+    operation: 'get',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Public PII Scraping on Inquiries List',
+    collection: 'inquiries',
+    operation: 'list',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Non-Admin Self-Elevation',
+    collection: 'admins',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Immutable Reference Code Tampering',
+    collection: 'bookings',
+    operation: 'update',
+    payload: { referenceCode: 'TW-TAMPERED' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Unverified Email Admin Spoofing',
+    collection: 'bookings',
+    operation: 'list',
+    auth: { email: 'harmanbawa269@gmail.com', email_verified: false },
+    expected: 'PERMISSION_DENIED',
+  },
+] as const;
